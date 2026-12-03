@@ -62,6 +62,10 @@ body{overflow-x:hidden}
 .steps .n{flex:none;width:28px;height:28px;background:var(--coin);border:3px solid var(--ink);display:grid;place-items:center;font-size:11px;color:var(--ink)}
 .steps b{display:block;font-size:10px;margin-bottom:2px}
 .xbtn{width:100%;justify-content:center;font:inherit;cursor:pointer}
+.pts{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
+.pts li{position:relative;padding-left:20px}
+.pts li:before{content:"";position:absolute;left:0;top:6px;width:9px;height:9px;background:var(--coin);border:2px solid var(--ink)}
+.nota{font-size:7px;line-height:1.9;opacity:.8}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 /* mundos */
 .world{position:relative;margin:22px 0 0}
@@ -159,6 +163,18 @@ body{overflow-x:hidden}
     </div>
   </div>
 </div>
+<div class="modal" id="modal3" role="dialog" aria-modal="true" aria-labelledby="gt">
+  <div class="box">
+    <h2 id="gt"></h2>
+    <p id="gw"></p>
+    <ul class="pts" id="gl"></ul>
+    <p class="nota">Las tarifas y condiciones pueden cambiar y las ganancias no están garantizadas. Confirma todo en la app.</p>
+    <div style="display:grid;gap:14px">
+      <a class="btn grn xbtn" id="gr" href="#" target="_blank" rel="noopener">REGISTRARME</a>
+      <button class="btn big xbtn" data-close>VOLVER</button>
+    </div>
+  </div>
+</div>
 <script>
 /* EDITA AQUÍ: cambia cada "#" por tu link real */
 var LINKS = {
@@ -173,17 +189,17 @@ var LINKS = {
     {t:"Unirme al grupo", d:"Pregunta y aprende con todos", u:"#", c:"big", i:"♥", m:"modal2"}
   ],
   guias: [
-    {t:"Guía de MiMix AI", u:"Guia_MIMIX_AI_remoto_IA_club.pdf"},
-    {t:"Guía de Hub Capture", u:"Guia_Hub_Capture_remoto_IA_club.pdf"},
-    {t:"Guía de Atlas Capture", u:"Guia_Atlas_Capture_remoto_IA_club.pdf"},
-    {t:"Guía de Amelia", u:"Guia_Amelia_remoto_IA_club.pdf"}
+    {t:"Guía de MiMix AI", u:"#", g:"mimix"},
+    {t:"Guía de Hub Capture", u:"#", g:"hub"},
+    {t:"Guía de Atlas Capture", u:"#", g:"atlas"},
+    {t:"Guía de Amelia", u:"#", g:"amelia"}
   ]
 };
 function esc(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function render(id, list, cls, icon){
   var el=document.getElementById(id), h="";
   list.forEach(function(l,n){
-    h+='<a class="btn '+(l.c||cls)+'" style="--i:'+n+'"'+(l.m?' data-modal="'+l.m+'"':'')+' href="'+esc(l.u)+'" target="_blank" rel="noopener">'
+    h+='<a class="btn '+(l.c||cls)+'" style="--i:'+n+'"'+(l.m?' data-modal="'+l.m+'"':'')+(l.g?' data-guide="'+l.g+'"':'')+' href="'+esc(l.u)+'" target="_blank" rel="noopener">'
      +'<span class="ico" aria-hidden="true">'+(l.i||icon)+'</span>'
      +'<span>'+esc(l.t)+(l.d?'<small>'+esc(l.d)+'</small>':'')+'</span></a>';
   });
@@ -191,8 +207,25 @@ function render(id, list, cls, icon){
 }
 render("registro",LINKS.registro,"","▶");
 render("material",LINKS.material,"","★");
+var GUIDES={
+  mimix:{t:"MiMix AI",r:"https://mimix-ai.xyz/register?ref=MIMIXF74AABA6575E4529",w:"Plataforma que recopila datos del mundo real para entrenar IA y robótica. Tú grabas con el celular tareas del hogar en primera persona.",p:["Pago por hora aprobada: hasta US$ 6,50 en ciertas tareas comerciales (varía por proyecto)","Pagos los días 5 y 20 de cada mes, por PIX y USDT","Se graba con la app Minute Data y un soporte de cabeza","No hay cuota de inscripción ni kit obligatorio"]},
+  hub:{t:"Hub Capture",r:"https://app.hub.xyz/r/DJ7WAJ2S",w:"Hub Robotics recopila datos para IA física y robótica. Grabas con tu celular actividades cotidianas y profesionales usando un soporte de cabeza.",p:["Hasta unos US$ 6 por hora en actividades domésticas y hasta unos US$ 10 en profesionales (equivalente aproximado, no es tarifa fija)","El valor varía según si esa semana hay bonos activos o no","Solo se paga el tiempo aprobado, no el grabado","Edad mínima: 18 años. La app se llama Hub Capture","Retiros por PIX en Brasil: confirma tu método en la app"]},
+  atlas:{t:"Atlas Capture",r:"https://atlascapture.onelink.me/8ihw/01kbix9i",w:"Plataforma donde participas en proyectos de datos para entrenar IA, visión artificial y robótica. Tiene 3 modalidades de trabajo.",p:["Pago de US$ 3 por hora aprobada","Grabar videos (iPhone 11 o posterior con soporte de cabeza)","Etiquetar y describir videos (desde computadora)","Evaluar inteligencia artificial","Retiro mínimo de US$ 10, con 5 horas aprobadas para habilitar retiros"]},
+  amelia:{t:"Amelia",r:"https://www.ameliachores.com/r/CRISMY6Z8LIO",w:"Te paga por grabar tus tareas del hogar con tu teléfono. Tus videos enseñan a la IA y a los robots.",p:["US$ 3 por hora completa aprobada, hasta 80 horas al mes","Cobro mínimo de US$ 25; pagos los lunes y jueves","Abierta en Venezuela y otros países de Latinoamérica","Usa una cuenta de Minute; videos rechazados o borrados no se pagan"]}
+};
+function openGuide(k){
+  var G=GUIDES[k];if(!G)return;
+  document.getElementById("gt").textContent=G.t;
+  document.getElementById("gw").textContent=G.w;
+  var h="";G.p.forEach(function(x){h+="<li>"+esc(x)+"</li>"});
+  document.getElementById("gl").innerHTML=h;
+  document.getElementById("gr").href=G.r;
+  document.getElementById("modal3").classList.add("on");
+}
 function closeAll(){document.querySelectorAll(".modal.on").forEach(function(m){m.classList.remove("on")})}
 document.addEventListener("click",function(e){
+  var g=e.target.closest("[data-guide]");
+  if(g){e.preventDefault();openGuide(g.getAttribute("data-guide"));return}
   var a=e.target.closest("[data-modal]");
   if(a){e.preventDefault();document.getElementById(a.getAttribute("data-modal")).classList.add("on");return}
   if(e.target.classList.contains("modal")||e.target.closest("[data-close]")){closeAll()}
